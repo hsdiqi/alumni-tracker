@@ -9,10 +9,8 @@ import scrapper
 
 app = FastAPI(title="Sistem Pelacakan Alumni Publik")
 
-# 1. Konfigurasi CORS (Penting untuk Vue + Vite)
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins=["*"], 
      allow_origins=[
         "http://localhost:5173",
         "https://alumni-tracker-feprod.up.railway.app"
@@ -22,10 +20,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 2. Inisialisasi Database
 models.Base.metadata.create_all(bind=db.engine)
 
-# 3. Schema untuk Request Body
 class AlumniCreate(BaseModel):
     nama: str
     keywords: str
@@ -36,14 +32,13 @@ class EvidenceCreate(BaseModel):
     snippet_content: str
     extracted_score: float
 
-# --- ENDPOINTS ---
 
 @app.post("/targets/")
 def create_target(data: AlumniCreate, db_session: Session = Depends(db.get_db)):
     """
     Implementasi #1. Inisialisasi Profil (Admin Task) [cite: 16]
     """
-    # Logika buat variasi nama sederhana [cite: 17, 18]
+    # Logika buat variasi nama sederhana
     nama_split = data.nama.split()
     if len(nama_split) > 1:
         variasi = f"{data.nama}, {nama_split[0][0]}. {' '.join(nama_split[1:])}"
@@ -53,8 +48,8 @@ def create_target(data: AlumniCreate, db_session: Session = Depends(db.get_db)):
     new_target = models.AlumniTarget(
         nama_asli=data.nama,
         variasi_nama=variasi,
-        keywords=data.keywords, # [cite: 19]
-        status="UNTRACKED", # Status awal sesuai rancangan [cite: 20]
+        keywords=data.keywords, 
+        status="UNTRACKED", # Status awal sesuai rancangan 
         confidence_score=0.0
     )
     db_session.add(new_target)
@@ -99,7 +94,7 @@ def delete_target(target_id: int, db_session: Session = Depends(db.get_db)):
 @app.get("/track/{target_id}")
 async def run_tracking(target_id: int, db_session: Session = Depends(db.get_db)):
     """
-    Implementasi #2, #3, & #4. Eksekusi & Logic Core [cite: 22, 29, 36]
+    Implementasi #2, #3, & #4. Eksekusi & Logic Core 
     """
     target = db_session.query(models.AlumniTarget).filter(models.AlumniTarget.id == target_id).first()
     
@@ -142,7 +137,7 @@ async def run_tracking(target_id: int, db_session: Session = Depends(db.get_db))
 
 @app.get("/evidence/{target_id}")
 def get_evidence(target_id: int, db_session: Session = Depends(db.get_db)):
-    """Mengambil bukti temuan untuk verifikasi manual [cite: 47]"""
+    """Mengambil bukti temuan untuk verifikasi manual"""
     return db_session.query(models.TrackingEvidence).filter(models.TrackingEvidence.target_id == target_id).all()
 
 @app.post("/evidence/{target_id}")

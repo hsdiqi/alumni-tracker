@@ -24,17 +24,12 @@ const newEvidence = ref({
   extracted_score: 1.0,
 });
 
-// Fetch all targets from backend
 const fetchAlumni = async () => {
 
   try {
     const response = await fetch(`${API_BASE_URL}/targets/`);
 
-    const text = await response.text(); // ambil response mentah
-    console.log("API URL:", API_BASE_URL)
-    console.log("RAW RESPONSE:", text);
-    console.log("ENV:", import.meta.env)
-    console.log("API:", import.meta.env.VITE_API_URL)
+    const text = await response.text(); 
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${text}`);
@@ -49,7 +44,6 @@ const fetchAlumni = async () => {
   }
 };
 
-// Fetch evidence for a specific alumni
 const fetchEvidence = async (id) => {
   try {
     const response = await fetch(`${API_BASE_URL}/evidence/${id}`);
@@ -57,7 +51,6 @@ const fetchEvidence = async (id) => {
     selectedEvidence.value = await response.json();
     viewingAlumniId.value = id;
     activeTab.value = "hasil";
-    // Reset manual form when viewing different alumni
     newEvidence.value = {
       source_name: "Manual Verifikasi",
       raw_data_url: "",
@@ -70,7 +63,6 @@ const fetchEvidence = async (id) => {
   }
 };
 
-// Submit manual evidence
 const submitManualEvidence = async () => {
   if (!newEvidence.value.raw_data_url || !newEvidence.value.snippet_content) {
     message.value = "URL dan Konten bukti harus diisi";
@@ -91,9 +83,7 @@ const submitManualEvidence = async () => {
     if (!response.ok) throw new Error("Failed to add manual evidence");
 
     message.value = "Bukti manual berhasil ditambahkan";
-    // Refresh evidence list
     await fetchEvidence(viewingAlumniId.value);
-    // Refresh alumni list to see score/status updates
     await fetchAlumni();
   } catch (error) {
     console.error("Error adding manual evidence:", error);
@@ -103,7 +93,6 @@ const submitManualEvidence = async () => {
   }
 };
 
-// Delete evidence
 const deleteEvidence = async (evidenceId) => {
   if (!confirm("Apakah Anda yakin ingin menghapus bukti ini?")) return;
 
@@ -116,9 +105,7 @@ const deleteEvidence = async (evidenceId) => {
     if (!response.ok) throw new Error("Failed to delete evidence");
 
     message.value = "Bukti berhasil dihapus";
-    // Refresh evidence list
     await fetchEvidence(viewingAlumniId.value);
-    // Refresh alumni list to see score/status updates
     await fetchAlumni();
   } catch (error) {
     console.error("Error deleting evidence:", error);
@@ -128,7 +115,6 @@ const deleteEvidence = async (evidenceId) => {
   }
 };
 
-// Add new alumni target
 const addAlumni = async () => {
   if (!newAlumni.value.nama || !newAlumni.value.keywords) {
     message.value = "Nama dan Keywords harus diisi";
@@ -224,7 +210,6 @@ const deleteAlumni = async (alumniId) => {
   }
 };
 
-// Trigger tracking for an alumni
 const trackAlumni = async (id) => {
   loading.value = true;
   message.value = "Sedang melacak...";
@@ -268,7 +253,6 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Tab Navigation -->
     <div class="tab-navigation">
       <button
         :class="['tab-btn', { active: activeTab === 'tracking' }]"
@@ -286,7 +270,6 @@ onMounted(() => {
       </button>
     </div>
 
-    <!-- Alert Message -->
     <transition name="fade">
       <div
         v-if="message"
@@ -299,9 +282,7 @@ onMounted(() => {
       </div>
     </transition>
 
-    <!-- Tracking Tab -->
     <div v-if="activeTab === 'tracking'" class="tab-content">
-      <!-- Add Alumni Section -->
       <div class="card add-card">
         <div class="card-header">
           <h2>➕ Tambah Alumni Baru</h2>
@@ -374,7 +355,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Alumni List Section -->
       <div class="card">
         <div class="card-header">
           <h2>👥 Daftar Alumni</h2>
@@ -447,9 +427,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Results Tab -->
     <div v-if="activeTab === 'hasil'" class="tab-content">
-      <!-- Latest Results Section -->
       <div class="card">
         <div class="card-header">
           <h2>📈 Hasil Pelacakan Terakhir</h2>
@@ -527,7 +505,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Evidence Section -->
       <div v-if="selectedEvidence" class="card evidence-card">
         <div class="card-header">
           <h2>🔐 Detail Evidence - Alumni #{{ viewingAlumniId }}</h2>
@@ -537,7 +514,6 @@ onMounted(() => {
         </div>
 
         <div class="card-body">
-          <!-- Manual Evidence Form -->
           <div class="manual-evidence-form">
             <h3>➕ Tambah Bukti Manual</h3>
             <div class="form-group">
@@ -581,7 +557,6 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Evidence List -->
           <div class="evidence-list">
             <h3>📋 Bukti Pelacakan</h3>
             <div v-if="selectedEvidence.length === 0" class="empty-state">
@@ -633,7 +608,6 @@ onMounted(() => {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Header Section */
 .header-section {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 60px 40px;
@@ -656,7 +630,6 @@ onMounted(() => {
   font-weight: 300;
 }
 
-/* Tab Navigation */
 .tab-navigation {
   display: flex;
   gap: 15px;
@@ -694,7 +667,6 @@ onMounted(() => {
   font-size: 1.2em;
 }
 
-/* Alert Messages */
 .alert {
   padding: 16px 20px;
   border-radius: 12px;
@@ -729,13 +701,11 @@ onMounted(() => {
   }
 }
 
-/* Tab Content */
 .tab-content {
   max-width: 1000px;
   margin: 0 auto;
 }
 
-/* Card Component */
 .card {
   background: white;
   border-radius: 16px;
@@ -796,7 +766,6 @@ onMounted(() => {
   font-size: 0.9em !important;
 }
 
-/* Form Elements */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -815,7 +784,7 @@ onMounted(() => {
   font-size: 1em;
   transition: all 0.3s ease;
   font-family: inherit;
-  color: #1f2937; /* ini fixnya */
+  color: #1f2937; 
 }
 
 .input-field::placeholder {
@@ -864,7 +833,6 @@ onMounted(() => {
   font-size: 0.95em;
 }
 
-/* Button Styles */
 .btn {
   padding: 12px 24px;
   border: none;
@@ -931,7 +899,6 @@ onMounted(() => {
   font-size: 0.9em;
 }
 
-/* Alumni Grid */
 .alumni-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -1035,7 +1002,6 @@ onMounted(() => {
   justify-content: center;
 }
 
-/* Status Badges */
 .status-badge {
   padding: 8px 16px;
   border-radius: 20px;
@@ -1064,7 +1030,6 @@ onMounted(() => {
   color: white;
 }
 
-/* Empty State */
 .empty-state {
   text-align: center;
   padding: 60px 40px;
@@ -1082,7 +1047,6 @@ onMounted(() => {
   line-height: 1.6;
 }
 
-/* Tracking Result */
 .tracking-result {
   display: flex;
   flex-direction: column;
@@ -1214,7 +1178,6 @@ onMounted(() => {
   font-weight: 700;
 }
 
-/* Evidence Section */
 .evidence-card {
   border-top: 5px solid #667eea;
 }
@@ -1303,7 +1266,6 @@ onMounted(() => {
   color: #6b7280;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .alumni-container {
     padding: 20px 10px;
@@ -1359,7 +1321,6 @@ onMounted(() => {
   }
 }
 
-/* Transitions */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;

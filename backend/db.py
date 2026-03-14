@@ -8,7 +8,6 @@ load_dotenv()
 
 SQLALCHEMY_DATABASE_URL = os.getenv("DB_URL")
 print("DB_URL =", SQLALCHEMY_DATABASE_URL)
-# SQLALCHEMY_DATABASE_URL = "mysql+pymysql://root:@localhost/alumni_tracker"
 
 
 engine = create_engine(

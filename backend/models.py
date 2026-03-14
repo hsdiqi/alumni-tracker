@@ -7,8 +7,8 @@ class AlumniTarget(Base):
     id = Column(Integer, primary_key=True, index=True)
     nama_asli = Column(String(100))
     variasi_nama = Column(Text)
-    keywords = Column(String(255)) # Contoh: "UMM, Informatika" [cite: 19]
-    status = Column(String(50), default="UNTRACKED") # [cite: 20]
+    keywords = Column(String(255)) # Contoh: "UMM, Informatika" 
+    status = Column(String(50), default="UNTRACKED") 
     confidence_score = Column(Float, default=0.0, nullable=True)
     last_run = Column(DateTime, nullable=True)
 

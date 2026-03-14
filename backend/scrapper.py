@@ -6,12 +6,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Gantilah dengan API Key gratis dari serpapi.com
 SERP_API_KEY = os.getenv("SERP_API_KEY")
 
 async def fetch_data(query):
     """
-    Implementasi FUNCTION ExecuteMultiSourceTracking menggunakan Official API [cite: 29, 33]
+    Implementasi FUNCTION ExecuteMultiSourceTracking menggunakan Official API
     """
     results = []
     # Endpoint SerpApi untuk Google Search
@@ -46,7 +45,7 @@ async def fetch_data(query):
 
 def calculate_confidence(candidate_data, target_profile):
     """
-    Implementasi FUNCTION ProcessResults & CalculateConfidence [cite: 36, 38]
+    Implementasi FUNCTION ProcessResults & CalculateConfidence
     """
     score = 0.0
     title = candidate_data['title'].lower()
@@ -57,7 +56,7 @@ def calculate_confidence(candidate_data, target_profile):
     if nama_target in title:
         score += 0.5
     
-    # 2. Cek Afiliasi/Keywords (Bobot 0.4) [cite: 19]
+    # 2. Cek Afiliasi/Keywords (Bobot 0.4)
     keywords = [kw.strip().lower() for kw in target_profile['keywords'].split(',')]
     for kw in keywords:
         if kw in snippet or kw in title:
@@ -68,15 +67,15 @@ def calculate_confidence(candidate_data, target_profile):
 
 async def run_scraper_logic(target_id, target_nama, target_keywords):
     """
-    Fungsi utama yang menggabungkan Fetching dan Scoring [cite: 27, 35]
+    Fungsi utama yang menggabungkan Fetching dan Scoring
     """
-    # 1. Split keywords and Generate Search Queries [cite: 26]
+    # 1. Split keywords and Generate Search Queries 
     keywords_list = [kw.strip() for kw in target_keywords.split(',')]
     
     all_raw_results = []
     seen_links = set()
 
-    # 2. Fetch Data for each keyword [cite: 33]
+    # 2. Fetch Data for each keyword 
     for kw in keywords_list:
         query = f'"{target_nama}" {kw}'
         keyword_results = await fetch_data(query)

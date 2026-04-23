@@ -22,7 +22,7 @@ async def fetch_data(query):
         "hl": "id",
         "gl": "id"
     }
-    
+    data = {}
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
             response = await client.get(url, params=params)
@@ -40,7 +40,10 @@ async def fetch_data(query):
                     })
     except Exception as e:
         print(f"Error pada API: {e}")
-        
+    
+    # print(f"Query: {query} - Ditemukan {len(results)} hasil")
+    # print(f"Hasil: {results}")
+    print(f"Data mentah dari API: {data}")
     return results
 
 def calculate_confidence(candidate_data, target_profile):

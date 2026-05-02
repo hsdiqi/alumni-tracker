@@ -16,12 +16,6 @@ Kelas : Rekayasa Kebutuhan B
 
 # 🌐 Demo Aplikasi
 
-Frontend (Web)  
-https://tracker-alumni.up.railway.app  
-
-Backend API  
-https://alumni-tracker-beprod.up.railway.app  
-
 Repository Github  
 https://github.com/hsdiqi/alumni-tracker
 
